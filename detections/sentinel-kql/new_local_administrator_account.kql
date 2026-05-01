@@ -1,0 +1,26 @@
+let CreatedAccounts =
+    WindowsEvent
+    | where Provider == "Microsoft-Windows-Security-Auditing"
+    | where EventID == 4720
+    | extend AccountSid = tostring(EventData.TargetSid),
+             CreatedAccount = tostring(EventData.TargetUserName),
+             CreatedDomain = tostring(EventData.TargetDomainName),
+             CreatedBy = tostring(EventData.SubjectUserName)
+    | where isnotempty(AccountSid)
+    | project CreatedTime = TimeGenerated, Computer, AccountSid, CreatedAccount, CreatedDomain, CreatedBy;
+let AdminAdds =
+    WindowsEvent
+    | where Provider == "Microsoft-Windows-Security-Auditing"
+    | where EventID == 4732
+    | extend AccountSid = tostring(EventData.MemberSid),
+             MemberName = tostring(EventData.MemberName),
+             GroupSid = tostring(EventData.TargetSid),
+             AddedBy = tostring(EventData.SubjectUserName)
+    | where GroupSid == "S-1-5-32-544"
+    | where isnotempty(AccountSid)
+    | project AdminAddedTime = TimeGenerated, Computer, AccountSid, MemberName, AddedBy, GroupSid;
+CreatedAccounts
+| join kind=inner (AdminAdds) on AccountSid, Computer
+| where AdminAddedTime >= CreatedTime and AdminAddedTime <= CreatedTime + 30m
+| project AdminAddedTime, Computer, AccountSid, CreatedAccount, CreatedDomain, MemberName, CreatedBy, AddedBy, CreatedTime, GroupSid
+| order by AdminAddedTime desc

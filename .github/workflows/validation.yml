@@ -1,0 +1,34 @@
+name: Validation
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  repository-validation:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Validate detection file coverage
+        run: python scripts/validate_rules.py
+
+      - name: Regenerate detection index
+        run: python scripts/generate_detection_index.py
+
+      - name: Confirm detection index is current
+        run: git diff --exit-code docs/detection-index.md
+
+      - name: Validate sample JSON logs
+        run: |
+          python -m json.tool lab/sample-logs/windows_bruteforce_sample.json > /dev/null
+          python -m json.tool lab/sample-logs/powershell_encoded_command_sample.json > /dev/null
+          python -m json.tool lab/sample-logs/local_admin_creation_sample.json > /dev/null
+          python -m json.tool lab/sample-logs/scheduled_task_creation_sample.json > /dev/null

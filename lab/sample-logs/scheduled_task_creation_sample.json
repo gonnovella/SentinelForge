@@ -1,0 +1,25 @@
+[
+  {
+    "Synthetic": true,
+    "SampleDescription": "Synthetic scheduled task creation with encoded PowerShell action",
+    "TimeGenerated": "2026-05-01T13:00:00Z",
+    "_time": "2026-05-01T13:00:00Z",
+    "Provider": "Microsoft-Windows-Security-Auditing",
+    "EventID": 4698,
+    "EventCode": 4698,
+    "source": "WinEventLog:Security",
+    "sourcetype": "WinEventLog:Security",
+    "Computer": "SF-WIN-01",
+    "host": "SF-WIN-01",
+    "SubjectUserName": "sf_lab_operator",
+    "SubjectDomainName": "LAB",
+    "TaskName": "\\LabEncodedTask",
+    "TaskContent": "<Task><Actions><Exec><Command>powershell.exe</Command><Arguments>-NoProfile -EncodedCommand VwByAGkAdABlAC0ATwB1AHQAcAB1AHQAIAAiAHMAZQBuAHQAaQBuAGUAbABmAG8AcgBnAGUALQB0AGUAcwB0ACIA</Arguments></Exec></Actions></Task>",
+    "EventData": {
+      "SubjectUserName": "sf_lab_operator",
+      "SubjectDomainName": "LAB",
+      "TaskName": "\\LabEncodedTask",
+      "TaskContent": "<Task><Actions><Exec><Command>powershell.exe</Command><Arguments>-NoProfile -EncodedCommand VwByAGkAdABlAC0ATwB1AHQAcAB1AHQAIAAiAHMAZQBuAHQAaQBuAGUAbABmAG8AcgBnAGUALQB0AGUAcwB0ACIA</Arguments></Exec></Actions></Task>"
+    }
+  }
+]

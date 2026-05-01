@@ -1,0 +1,70 @@
+title: Windows Failed Network Logon
+id: ddc65459-3af4-4d52-b516-f9af6e0a6287
+name: sf_windows_failed_network_logon
+status: test
+description: Detects a failed Windows network or remote interactive logon event used as input for brute force correlation.
+author: SentinelForge
+date: 2026-05-01
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 4625
+        LogonType:
+            - 3
+            - 10
+    filter_machine_account:
+        TargetUserName|endswith: '$'
+    filter_anonymous:
+        TargetUserName:
+            - 'ANONYMOUS LOGON'
+            - '-'
+            - ''
+    filter_local_source:
+        IpAddress:
+            - '-'
+            - '127.0.0.1'
+            - '::1'
+            - ''
+    condition: selection and not 1 of filter_*
+fields:
+    - TargetUserName
+    - TargetDomainName
+    - IpAddress
+    - LogonType
+    - Status
+falsepositives:
+    - Users with recently changed or expired passwords.
+    - Misconfigured services repeatedly attempting to authenticate.
+    - Vulnerability scanners or password audit activity.
+level: low
+tags:
+    - attack.credential_access
+    - attack.t1110.001
+---
+title: Windows Brute Force Against Single Account
+id: a060a912-0e8f-4726-b94d-65507ea599d2
+status: test
+description: Detects repeated failed Windows network or RDP logons for the same account from the same source IP.
+author: SentinelForge
+date: 2026-05-01
+correlation:
+    type: event_count
+    rules:
+        - sf_windows_failed_network_logon
+    group-by:
+        - TargetUserName
+        - TargetDomainName
+        - IpAddress
+    timespan: 10m
+    condition:
+        gte: 10
+falsepositives:
+    - Users with recently changed or expired passwords.
+    - Misconfigured services repeatedly attempting to authenticate.
+    - Vulnerability scanners or password audit activity.
+level: medium
+tags:
+    - attack.credential_access
+    - attack.t1110.001

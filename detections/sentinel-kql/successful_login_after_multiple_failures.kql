@@ -1,0 +1,26 @@
+let AuthEvents =
+    WindowsEvent
+    | where Provider == "Microsoft-Windows-Security-Auditing"
+    | where EventID in (4624, 4625)
+    | extend TargetUserName = tostring(EventData.TargetUserName),
+             TargetDomainName = tostring(EventData.TargetDomainName),
+             LogonType = toint(EventData.LogonType),
+             IpAddress = tostring(EventData.IpAddress)
+    | where LogonType in (3, 10)
+    | where TargetUserName !endswith "$"
+    | where TargetUserName !in ("ANONYMOUS LOGON", "-", "")
+    | where IpAddress !in ("-", "127.0.0.1", "::1", "");
+let Failures =
+    AuthEvents
+    | where EventID == 4625
+    | project FailureTime = TimeGenerated, TargetUserName, TargetDomainName, IpAddress, FailureHost = Computer;
+let Successes =
+    AuthEvents
+    | where EventID == 4624
+    | project SuccessTime = TimeGenerated, TargetUserName, TargetDomainName, IpAddress, SuccessHost = Computer;
+Successes
+| join kind=inner (Failures) on TargetUserName, TargetDomainName, IpAddress
+| where FailureTime >= SuccessTime - 15m and FailureTime <= SuccessTime
+| summarize failure_count = count(), first_failure = min(FailureTime), last_failure = max(FailureTime), failure_hosts = make_set(FailureHost, 10) by SuccessTime, TargetUserName, TargetDomainName, IpAddress, SuccessHost
+| where failure_count >= 5
+| order by SuccessTime desc

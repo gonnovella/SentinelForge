@@ -1,0 +1,50 @@
+[
+  {
+    "Synthetic": true,
+    "SampleDescription": "Synthetic local account creation event",
+    "TimeGenerated": "2026-05-01T12:00:00Z",
+    "_time": "2026-05-01T12:00:00Z",
+    "Provider": "Microsoft-Windows-Security-Auditing",
+    "EventID": 4720,
+    "EventCode": 4720,
+    "source": "WinEventLog:Security",
+    "sourcetype": "WinEventLog:Security",
+    "Computer": "SF-WIN-01",
+    "host": "SF-WIN-01",
+    "TargetUserName": "sf_lab_admin",
+    "TargetDomainName": "SF-WIN-01",
+    "TargetSid": "S-1-5-21-1111111111-2222222222-3333333333-1105",
+    "SubjectUserName": "sf_lab_operator",
+    "EventData": {
+      "TargetUserName": "sf_lab_admin",
+      "TargetDomainName": "SF-WIN-01",
+      "TargetSid": "S-1-5-21-1111111111-2222222222-3333333333-1105",
+      "SubjectUserName": "sf_lab_operator"
+    }
+  },
+  {
+    "Synthetic": true,
+    "SampleDescription": "Synthetic local account added to built-in Administrators group",
+    "TimeGenerated": "2026-05-01T12:05:00Z",
+    "_time": "2026-05-01T12:05:00Z",
+    "Provider": "Microsoft-Windows-Security-Auditing",
+    "EventID": 4732,
+    "EventCode": 4732,
+    "source": "WinEventLog:Security",
+    "sourcetype": "WinEventLog:Security",
+    "Computer": "SF-WIN-01",
+    "host": "SF-WIN-01",
+    "TargetUserName": "Administrators",
+    "TargetSid": "S-1-5-32-544",
+    "MemberName": "sf_lab_admin",
+    "MemberSid": "S-1-5-21-1111111111-2222222222-3333333333-1105",
+    "SubjectUserName": "sf_lab_operator",
+    "EventData": {
+      "TargetUserName": "Administrators",
+      "TargetSid": "S-1-5-32-544",
+      "MemberName": "sf_lab_admin",
+      "MemberSid": "S-1-5-21-1111111111-2222222222-3333333333-1105",
+      "SubjectUserName": "sf_lab_operator"
+    }
+  }
+]

@@ -1,0 +1,85 @@
+title: Windows Local Account Created
+id: 6a775e87-98ee-473e-97a2-0ecc54f1703f
+name: sf_windows_local_account_created
+status: test
+description: Detects creation of a Windows account used as input for local administrator correlation.
+author: SentinelForge
+date: 2026-05-01
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 4720
+    condition: selection
+fields:
+    - TargetUserName
+    - TargetDomainName
+    - TargetSid
+    - SubjectUserName
+falsepositives:
+    - Approved local account provisioning.
+    - Break-glass or support account creation.
+level: low
+tags:
+    - attack.persistence
+    - attack.t1136.001
+---
+title: Account Added To Local Administrators Group
+id: e427d218-fb8e-47be-bb65-397f417a9f8b
+name: sf_account_added_to_local_administrators
+status: test
+description: Detects a member added to the built-in local Administrators group.
+author: SentinelForge
+date: 2026-05-01
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 4732
+        TargetSid: 'S-1-5-32-544'
+    condition: selection
+fields:
+    - TargetUserName
+    - TargetSid
+    - MemberName
+    - MemberSid
+    - SubjectUserName
+falsepositives:
+    - Approved administrator onboarding.
+    - Endpoint management or helpdesk activity.
+level: medium
+tags:
+    - attack.persistence
+    - attack.privilege_escalation
+    - attack.t1136.001
+---
+title: New Local Administrator Account
+id: 5086c197-8f90-43c2-b723-eec9cf65a3b5
+status: test
+description: Detects a newly created Windows account that is added to the built-in local Administrators group within 30 minutes.
+author: SentinelForge
+date: 2026-05-01
+correlation:
+    type: temporal_ordered
+    rules:
+        - sf_windows_local_account_created
+        - sf_account_added_to_local_administrators
+    aliases:
+        account_sid:
+            sf_windows_local_account_created: TargetSid
+            sf_account_added_to_local_administrators: MemberSid
+    group-by:
+        - account_sid
+    timespan: 30m
+    condition:
+        gte: 2
+falsepositives:
+    - Approved local administrator provisioning.
+    - Temporary support accounts created during maintenance.
+level: high
+tags:
+    - attack.persistence
+    - attack.privilege_escalation
+    - attack.t1136.001

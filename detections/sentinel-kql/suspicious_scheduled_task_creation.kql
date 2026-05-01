@@ -1,0 +1,25 @@
+WindowsEvent
+| where Provider == "Microsoft-Windows-Security-Auditing"
+| where EventID == 4698
+| extend TaskName = tostring(EventData.TaskName),
+         TaskContent = tostring(EventData.TaskContent),
+         Actor = tostring(EventData.SubjectUserName),
+         ActorDomain = tostring(EventData.SubjectDomainName)
+| extend TaskContentLower = tolower(TaskContent)
+| where TaskContentLower contains "powershell.exe"
+    or TaskContentLower contains "pwsh.exe"
+    or TaskContentLower contains "cmd.exe /c"
+    or TaskContentLower contains "wscript.exe"
+    or TaskContentLower contains "cscript.exe"
+    or TaskContentLower contains "mshta.exe"
+    or TaskContentLower contains "rundll32.exe"
+    or TaskContentLower contains "regsvr32.exe"
+    or TaskContentLower contains " -enc "
+    or TaskContentLower contains " -encodedcommand "
+    or TaskContentLower contains " /enc "
+    or TaskContentLower contains " /encodedcommand "
+    or TaskContentLower contains "\\appdata\\"
+    or TaskContentLower contains "\\temp\\"
+    or TaskContentLower contains "\\users\\public\\"
+    or TaskContentLower contains "\\programdata\\"
+| project TimeGenerated, Computer, Actor, ActorDomain, TaskName, TaskContent

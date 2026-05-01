@@ -1,0 +1,7 @@
+index=* (source="WinEventLog:Security" OR sourcetype="WinEventLog:Security") EventCode=4625 LogonType IN (3,10)
+TargetUserName!="*$" TargetUserName!="ANONYMOUS LOGON" TargetUserName!="-" TargetUserName!=""
+IpAddress!="-" IpAddress!="127.0.0.1" IpAddress!="::1" IpAddress!=""
+| bin _time span=10m
+| stats count as failure_count values(host) as hosts values(Status) as statuses by _time TargetUserName TargetDomainName IpAddress
+| where failure_count >= 10
+| sort - failure_count

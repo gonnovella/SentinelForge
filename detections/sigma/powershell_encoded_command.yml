@@ -1,0 +1,35 @@
+title: PowerShell Encoded Command Execution
+id: 33e57258-75a8-4a6a-9bdf-adaeb8d5c5c0
+status: test
+description: Detects PowerShell or PowerShell Core launched with an encoded command argument.
+author: SentinelForge
+date: 2026-05-01
+logsource:
+    product: windows
+    category: process_creation
+detection:
+    selection_image:
+        Image|endswith:
+            - '\powershell.exe'
+            - '\pwsh.exe'
+    selection_encoded_argument:
+        CommandLine|contains:
+            - ' -enc '
+            - ' -EncodedCommand '
+            - ' -encodedcommand '
+            - ' /enc '
+            - ' /EncodedCommand '
+            - ' /encodedcommand '
+    condition: selection_image and selection_encoded_argument
+fields:
+    - Image
+    - CommandLine
+    - ParentImage
+    - User
+falsepositives:
+    - Administrative scripts that legitimately use encoded PowerShell commands.
+    - Software deployment tools that wrap PowerShell commands.
+level: medium
+tags:
+    - attack.execution
+    - attack.t1059.001

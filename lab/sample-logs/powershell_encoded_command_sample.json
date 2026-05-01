@@ -1,0 +1,28 @@
+[
+  {
+    "Synthetic": true,
+    "SampleDescription": "PowerShell encoded command process creation sample",
+    "TimeGenerated": "2026-05-01T11:00:00Z",
+    "_time": "2026-05-01T11:00:00Z",
+    "Provider": "Microsoft-Windows-Security-Auditing",
+    "EventID": 4688,
+    "EventCode": 4688,
+    "source": "WinEventLog:Security",
+    "sourcetype": "WinEventLog:Security",
+    "Computer": "SF-WIN-01",
+    "host": "SF-WIN-01",
+    "User": "LAB\\sf_lab_operator",
+    "SubjectUserName": "sf_lab_operator",
+    "Image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+    "NewProcessName": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+    "ParentImage": "C:\\Windows\\System32\\cmd.exe",
+    "CommandLine": "powershell.exe -NoProfile -EncodedCommand VwByAGkAdABlAC0ATwB1AHQAcAB1AHQAIAAiAHMAZQBuAHQAaQBuAGUAbABmAG8AcgBnAGUALQB0AGUAcwB0ACIA",
+    "EventData": {
+      "SubjectUserName": "sf_lab_operator",
+      "NewProcessName": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "Image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "ParentImage": "C:\\Windows\\System32\\cmd.exe",
+      "CommandLine": "powershell.exe -NoProfile -EncodedCommand VwByAGkAdABlAC0ATwB1AHQAcAB1AHQAIAAiAHMAZQBuAHQAaQBuAGUAbABmAG8AcgBnAGUALQB0AGUAcwB0ACIA"
+    }
+  }
+]

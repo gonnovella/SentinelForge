@@ -1,0 +1,4 @@
+index=* (source="WinEventLog:Security" OR sourcetype="WinEventLog:Security") EventCode=4698
+| eval task_content=lower(coalesce(TaskContent,_raw))
+| where like(task_content,"%powershell.exe%") OR like(task_content,"%pwsh.exe%") OR like(task_content,"%cmd.exe /c%") OR like(task_content,"%wscript.exe%") OR like(task_content,"%cscript.exe%") OR like(task_content,"%mshta.exe%") OR like(task_content,"%rundll32.exe%") OR like(task_content,"%regsvr32.exe%") OR like(task_content,"% -enc %") OR like(task_content,"% -encodedcommand %") OR like(task_content,"% /enc %") OR like(task_content,"% /encodedcommand %") OR like(task_content,"%\\appdata\\%") OR like(task_content,"%\\temp\\%") OR like(task_content,"%\\users\\public\\%") OR like(task_content,"%\\programdata\\%")
+| table _time host SubjectUserName SubjectDomainName TaskName task_content

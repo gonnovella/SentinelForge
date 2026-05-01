@@ -1,0 +1,52 @@
+title: Suspicious Scheduled Task Creation
+id: 3e0da903-a69d-4c66-81bc-9c3ec32eada9
+status: test
+description: Detects scheduled task creation where the task action references common script interpreters, LOLBins, encoded PowerShell, or user-writable paths.
+author: SentinelForge
+date: 2026-05-01
+logsource:
+    product: windows
+    service: security
+detection:
+    selection_event:
+        EventID: 4698
+    selection_lolbin:
+        TaskContent|contains:
+            - 'powershell.exe'
+            - 'pwsh.exe'
+            - 'cmd.exe /c'
+            - 'wscript.exe'
+            - 'cscript.exe'
+            - 'mshta.exe'
+            - 'rundll32.exe'
+            - 'regsvr32.exe'
+    selection_encoded:
+        TaskContent|contains:
+            - ' -enc '
+            - ' -EncodedCommand '
+            - ' -encodedcommand '
+            - ' /enc '
+            - ' /EncodedCommand '
+            - ' /encodedcommand '
+    selection_user_writable_path:
+        TaskContent|contains:
+            - '\AppData\'
+            - '\Temp\'
+            - '\Users\Public\'
+            - '\ProgramData\'
+    condition: selection_event and (selection_lolbin or selection_encoded or selection_user_writable_path)
+fields:
+    - TaskName
+    - TaskContent
+    - SubjectUserName
+    - SubjectDomainName
+falsepositives:
+    - Legitimate software installers creating scheduled tasks.
+    - Endpoint management or patching tools.
+    - Approved administrative scripts using Task Scheduler.
+level: medium
+tags:
+    - attack.execution
+    - attack.persistence
+    - attack.privilege_escalation
+    - attack.t1053.005

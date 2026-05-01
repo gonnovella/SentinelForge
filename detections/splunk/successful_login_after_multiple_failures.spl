@@ -1,0 +1,8 @@
+index=* (source="WinEventLog:Security" OR sourcetype="WinEventLog:Security") EventCode IN (4624,4625) LogonType IN (3,10)
+TargetUserName!="*$" TargetUserName!="ANONYMOUS LOGON" TargetUserName!="-" TargetUserName!=""
+IpAddress!="-" IpAddress!="127.0.0.1" IpAddress!="::1" IpAddress!=""
+| eval is_failure=if(EventCode=4625,1,0), is_success=if(EventCode=4624,1,0), failure_time=if(EventCode=4625,_time,null())
+| sort 0 TargetUserName TargetDomainName IpAddress _time
+| streamstats time_window=15m sum(is_failure) as failures_before min(failure_time) as first_failure max(failure_time) as last_failure by TargetUserName TargetDomainName IpAddress
+| where is_success=1 AND failures_before >= 5
+| table _time TargetUserName TargetDomainName IpAddress host failures_before first_failure last_failure

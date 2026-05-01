@@ -1,0 +1,10 @@
+WindowsEvent
+| where (Provider == "Microsoft-Windows-Security-Auditing" and EventID == 4688)
+    or (Provider == "Microsoft-Windows-Sysmon" and EventID == 1)
+| extend ProcessImage = iff(isnotempty(tostring(EventData.NewProcessName)), tostring(EventData.NewProcessName), tostring(EventData.Image)),
+         ProcessCommandLine = tostring(EventData.CommandLine),
+         ParentImage = tostring(EventData.ParentImage),
+         Actor = iff(isnotempty(tostring(EventData.User)), tostring(EventData.User), tostring(EventData.SubjectUserName))
+| where ProcessImage matches regex @"(?i)\\(powershell|pwsh)\.exe$"
+| where ProcessCommandLine matches regex @"(?i)(^|\s)(-|/)(enc|encodedcommand)(\s|$)"
+| project TimeGenerated, Computer, Actor, ParentImage, ProcessImage, ProcessCommandLine

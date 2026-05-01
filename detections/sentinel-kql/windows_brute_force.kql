@@ -1,0 +1,15 @@
+WindowsEvent
+| where Provider == "Microsoft-Windows-Security-Auditing"
+| where EventID == 4625
+| extend TargetUserName = tostring(EventData.TargetUserName),
+         TargetDomainName = tostring(EventData.TargetDomainName),
+         LogonType = toint(EventData.LogonType),
+         IpAddress = tostring(EventData.IpAddress),
+         Status = tostring(EventData.Status)
+| where LogonType in (3, 10)
+| where TargetUserName !endswith "$"
+| where TargetUserName !in ("ANONYMOUS LOGON", "-", "")
+| where IpAddress !in ("-", "127.0.0.1", "::1", "")
+| summarize failure_count = count(), hosts = make_set(Computer, 10), statuses = make_set(Status, 10) by bin(TimeGenerated, 10m), TargetUserName, TargetDomainName, IpAddress
+| where failure_count >= 10
+| order by failure_count desc

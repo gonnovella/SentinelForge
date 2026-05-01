@@ -1,0 +1,4 @@
+index=* (((source="WinEventLog:Security" OR sourcetype="WinEventLog:Security") EventCode=4688) OR ((source="WinEventLog:Microsoft-Windows-Sysmon/Operational" OR sourcetype="XmlWinEventLog:Microsoft-Windows-Sysmon/Operational") EventCode=1))
+| eval process_image=coalesce(Image,NewProcessName), process_command_line=CommandLine
+| where match(lower(process_image),"\\\\(powershell|pwsh)\\.exe$") AND match(process_command_line,"(?i)(^|\\s)(-|/)(enc|encodedcommand)(\\s|$)")
+| table _time host User SubjectUserName ParentImage process_image process_command_line

@@ -1,0 +1,144 @@
+title: Windows Failed Network Logon For Success Correlation
+id: d33e932c-b5e8-4651-9fc5-3175d38d6ea8
+name: sf_failed_network_logon_for_success_correlation
+status: test
+description: Detects a failed Windows network or remote interactive logon event used for success-after-failures correlation.
+author: SentinelForge
+date: 2026-05-01
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 4625
+        LogonType:
+            - 3
+            - 10
+    filter_machine_account:
+        TargetUserName|endswith: '$'
+    filter_anonymous:
+        TargetUserName:
+            - 'ANONYMOUS LOGON'
+            - '-'
+            - ''
+    filter_local_source:
+        IpAddress:
+            - '-'
+            - '127.0.0.1'
+            - '::1'
+            - ''
+    condition: selection and not 1 of filter_*
+fields:
+    - TargetUserName
+    - TargetDomainName
+    - IpAddress
+    - LogonType
+falsepositives:
+    - Users mistyping passwords before successful authentication.
+    - Applications retrying stale credentials before recovery.
+level: low
+tags:
+    - attack.credential_access
+    - attack.t1110.001
+---
+title: Multiple Failed Windows Logons For One Account
+id: 3d547114-d14c-4094-b341-fbd0687ba3b2
+name: sf_multiple_failed_windows_logons_for_one_account
+status: test
+description: Counts repeated failed network or RDP logons for the same Windows account and source IP.
+author: SentinelForge
+date: 2026-05-01
+correlation:
+    type: event_count
+    rules:
+        - sf_failed_network_logon_for_success_correlation
+    group-by:
+        - TargetUserName
+        - TargetDomainName
+        - IpAddress
+    timespan: 15m
+    condition:
+        gte: 5
+falsepositives:
+    - Users mistyping passwords before successful authentication.
+    - Applications retrying stale credentials before recovery.
+level: low
+tags:
+    - attack.credential_access
+    - attack.t1110.001
+---
+title: Windows Successful Network Logon
+id: 84fb35de-10b3-4cf7-834f-a4d99be4040a
+name: sf_successful_windows_network_logon
+status: test
+description: Detects a successful Windows network or remote interactive logon event used for success-after-failures correlation.
+author: SentinelForge
+date: 2026-05-01
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 4624
+        LogonType:
+            - 3
+            - 10
+    filter_machine_account:
+        TargetUserName|endswith: '$'
+    filter_anonymous:
+        TargetUserName:
+            - 'ANONYMOUS LOGON'
+            - '-'
+            - ''
+    filter_local_source:
+        IpAddress:
+            - '-'
+            - '127.0.0.1'
+            - '::1'
+            - ''
+    condition: selection and not 1 of filter_*
+fields:
+    - TargetUserName
+    - TargetDomainName
+    - IpAddress
+    - LogonType
+falsepositives:
+    - Users successfully logging in after benign password mistakes.
+level: low
+tags:
+    - attack.defense_evasion
+    - attack.persistence
+    - attack.privilege_escalation
+    - attack.initial_access
+    - attack.t1078
+---
+title: Successful Windows Login After Multiple Failures
+id: 03bf66e2-8c6e-4b06-8032-c45fb749df3f
+status: test
+description: Detects a successful Windows network or RDP logon after repeated failures for the same account and source IP.
+author: SentinelForge
+date: 2026-05-01
+correlation:
+    type: temporal_ordered
+    rules:
+        - sf_multiple_failed_windows_logons_for_one_account
+        - sf_successful_windows_network_logon
+    group-by:
+        - TargetUserName
+        - TargetDomainName
+        - IpAddress
+    timespan: 15m
+    condition:
+        gte: 2
+falsepositives:
+    - Users successfully logging in after benign password mistakes.
+    - Password manager or service account recovery after stale credentials are updated.
+level: high
+tags:
+    - attack.credential_access
+    - attack.defense_evasion
+    - attack.persistence
+    - attack.privilege_escalation
+    - attack.initial_access
+    - attack.t1110.001
+    - attack.t1078

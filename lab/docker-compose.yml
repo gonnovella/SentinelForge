@@ -1,0 +1,17 @@
+services:
+  lab-check:
+    image: alpine:3.20
+    container_name: sentinelforge-lab-check
+    working_dir: /workspace
+    volumes:
+      - ../:/workspace:ro
+    command:
+      - sh
+      - -c
+      - |
+        echo "SentinelForge lab foundation is reachable."
+        echo "Mounted workspace:"
+        ls -la /workspace
+        echo "Lab folders:"
+        find /workspace/lab -maxdepth 2 -type d | sort
+        echo "No Wazuh or Grafana services are started by this foundation compose file."

@@ -1,0 +1,7 @@
+index=* (source="WinEventLog:Security" OR sourcetype="WinEventLog:Security") (EventCode=4720 OR (EventCode=4732 TargetSid="S-1-5-32-544"))
+| eval account_sid=case(EventCode=4720,TargetSid,EventCode=4732,MemberSid)
+| eval created_account=if(EventCode=4720,TargetUserName,null()), added_member=if(EventCode=4732,MemberName,null())
+| stats min(eval(if(EventCode=4720,_time,null()))) as account_created_time min(eval(if(EventCode=4732,_time,null()))) as admin_added_time values(created_account) as created_account values(added_member) as added_member values(SubjectUserName) as actor by account_sid host
+| where isnotnull(account_sid) AND isnotnull(account_created_time) AND isnotnull(admin_added_time)
+| where admin_added_time >= account_created_time AND admin_added_time <= account_created_time + 1800
+| table admin_added_time host account_sid created_account added_member actor account_created_time
